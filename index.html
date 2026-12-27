@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zeyu Yang</title>
+<meta name="claude:search" content="Personal website and research portfolio of a quantum machine learning researcher. The home view is a horizontal canvas of large poster-like frames that zooms out as you scroll. Frames open full pages: a wall of illustrated research projects, project pages with small interactive demos, a paper list and a career timeline.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500&display=swap">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#ededed,#282828);--sheet:light-dark(#fff,#161616);--ink:light-dark(#171717,#ededed);
+  --mute:light-dark(#626262,#a8a8a8);--line:light-dark(#8f8f8f,#707070);--hair:light-dark(#d2d2d2,#444);
+  --orange:#ff5a1f;--blue:light-dark(#0a5cff,#4b8bff);--yellow:#ffee00;--red:#ff484c;--green:#00af5a;--pink:#ff9fb4;
+  --W:min(1200px,100vw - 48px,(100svh - 190px)*1.6667);--u:calc(var(--W)/1200);--H:calc(var(--u)*720);
+  --pad:calc(var(--u)*64);--big:calc(var(--u)*85);--off:calc(var(--u)*64);--seg:50px;--gap:40px}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+@media(max-aspect-ratio:4/5){:root{--W:min(100vw - 40px,(100svh - 180px)*.72);--u:calc(var(--W)/640);--H:calc(var(--W)/.72);
+  --pad:calc(var(--u)*44);--big:calc(var(--u)*63);--off:calc(var(--u)*40);--seg:30px;--gap:20px}}
+*{box-sizing:border-box;min-width:0;margin:0}
+html{overscroll-behavior:none;background:var(--bg)}
+body{color:var(--ink);font:400 17px/1.55 "Host Grotesk","Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+html:not(.sub){scrollbar-width:none}html:not(.sub)::-webkit-scrollbar{display:none}
+::selection{background:var(--yellow);color:#000}
+a{color:inherit}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:4px}
+svg{display:block}
+.sub #home,html:not(.sub) #page{display:none}
+
+/* home: the page scrolls natively, one layer moves */
+#view{position:fixed;inset:0;overflow:hidden;display:grid;place-items:center;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+#view.drag,#view.drag *{cursor:grabbing}
+#stage{position:relative;width:var(--W);height:var(--H);will-change:transform}
+.frame{position:absolute;top:0;left:calc((var(--W) + var(--gap))*var(--i));width:var(--W);height:var(--H);display:block;color:inherit;text-decoration:none}
+.label{position:absolute;bottom:100%;left:0;padding-bottom:8px;font-size:14px;line-height:20px;color:var(--mute);white-space:nowrap;transform-origin:0 100%;will-change:transform}
+.frame:hover .label{color:var(--ink)}
+.sheet{position:absolute;inset:0;overflow:hidden;contain:strict;background:var(--sheet)}
+.sheet svg{position:absolute;inset:0;width:100%;height:100%}
+h1,.lines{font-size:var(--big);font-weight:400;line-height:1.08;letter-spacing:-.03em}
+h1{position:absolute;inset:0;padding:var(--pad);display:flex;flex-direction:column;justify-content:center;z-index:1}
+h1>span{display:block;overflow:hidden;white-space:nowrap;padding-bottom:.08em;margin-bottom:-.08em}
+h1>span:nth-child(even){padding-left:var(--off)}
+h1 i{display:inline-block;font-style:normal;animation:up .9s cubic-bezier(.2,.8,.2,1) both}
+h1>span:nth-child(2) i{animation-delay:.07s}h1>span:nth-child(3) i{animation-delay:.14s}h1>span:nth-child(4) i{animation-delay:.21s}h1>span:nth-child(5) i{animation-delay:.28s}
+@keyframes up{from{transform:translateY(110%)}}
+.huge{position:absolute;top:calc(var(--H)*.04);left:0;white-space:nowrap;font-size:calc(var(--H)*.92);line-height:1;letter-spacing:-.06em;will-change:transform}
+.xt{font-family:Georgia,"Times New Roman",serif;font-style:italic;letter-spacing:0}
+.xt b{font-weight:400;display:inline-block;padding-inline:.09em}.xt b:nth-child(even){color:var(--blue)}
+.yel{background:var(--yellow);color:#111}
+.lines{position:absolute;inset:0;padding:var(--pad);display:grid;align-content:center;gap:calc(var(--u)*14)}
+.lines p{display:flex;gap:.55em;white-space:nowrap}
+#ball{position:absolute;width:calc(var(--u)*580);height:calc(var(--u)*580);right:calc(var(--u)*-170);top:calc(var(--u)*70);animation:pop 1s cubic-bezier(.2,.8,.2,1) both}
+#ket{will-change:transform;transform:rotate(-38deg)}
+#rose{position:absolute;inset:0;width:100%;height:100%;color:var(--blue)}.wf #rose{color:var(--ink)}
+@keyframes pop{from{transform:scale(0)}}
+@media(max-aspect-ratio:4/5){h1{justify-content:flex-start}#ball{top:auto;bottom:calc(var(--u)*-90);right:calc(var(--u)*-90)}
+  .lines{font-size:calc(var(--u)*58)}.huge:not(.xt){font-size:calc(var(--H)*.42);top:calc(var(--H)*.29)}}
+.contact{display:grid;place-items:center;font-size:var(--big);letter-spacing:-.03em;line-height:1.1}
+.contact a{position:absolute;text-decoration:none}
+.contact a:hover,#mail:hover b{text-decoration:underline;text-decoration-thickness:.05em;text-underline-offset:.12em}
+.contact a:nth-of-type(1){top:var(--pad);left:var(--pad)}.contact a:nth-of-type(2){top:var(--pad);right:var(--pad)}
+.contact a:nth-of-type(3){bottom:var(--pad);left:var(--pad)}.contact a:nth-of-type(4){bottom:var(--pad);right:var(--pad)}
+#mail{cursor:copy;text-align:center}#mail b{font-weight:400;display:block}
+#mail small{display:block;font-size:15px;letter-spacing:0;line-height:1.5;color:var(--mute)}
+#map{position:fixed;top:20px;left:50%;transform:translateX(-50%);display:flex;z-index:5}
+#map button{width:var(--seg);height:44px;background:repeating-linear-gradient(to right,var(--line) 0 1px,transparent 1px calc(var(--seg)/5)) 0 50%/100% 18px no-repeat;position:relative}
+#map::after{content:"";width:1px;height:18px;background:var(--line);align-self:center}
+#track{position:absolute;left:0;top:13px;height:18px;width:calc(var(--seg) + 1px);background:var(--yellow);border:1px solid light-dark(#171717,#ffee00);pointer-events:none;will-change:transform}
+#cross{position:fixed;bottom:max(16px,calc(50svh - var(--H)/2 - 62px));left:50%;width:44px;height:44px;transform:translateX(-50%);z-index:4}
+#cross::before,#cross::after{content:"";position:absolute;background:var(--ink);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+#cross::before{left:21px;top:12px;width:2px;height:20px}#cross::after{left:12px;top:21px;width:20px;height:2px}
+.wf #cross::before,.wf #cross::after{transform:rotate(45deg)}
+.wf #stage .sheet{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.wf .sheet svg *{fill:none!important;stroke:var(--ink)!important;stroke-width:1px!important;vector-effect:non-scaling-stroke}
+.wf .sheet .art{background:none!important}
+.wf h1,.wf .huge,.wf .huge b,.wf .lines,.wf .contact a,.wf #mail b{color:transparent;-webkit-text-stroke:1px var(--ink)}
+/* mini wall on the home canvas */
+.mini{position:absolute;inset:0;display:grid;grid-template:repeat(2,1fr)/repeat(4,1fr);gap:calc(var(--u)*12);padding:calc(var(--u)*12)}
+.mini .art{position:relative;overflow:hidden}
+@media(max-aspect-ratio:4/5){.mini{grid-template:repeat(4,1fr)/repeat(2,1fr)}}
+
+/* pages */
+#page{padding:0 clamp(16px,3vw,40px) 80px;min-height:100vh;animation:in .35s ease both}
+@keyframes in{from{opacity:0;transform:translateY(10px)}}
+.top{display:flex;gap:clamp(14px,3vw,28px);align-items:center;height:72px;font-size:16px}
+.top a{text-decoration:none;color:var(--mute);line-height:44px}.top a:first-child{margin-right:auto;color:var(--ink)}
+.top a:hover,.top a[aria-current]{color:var(--ink)}
+.top a[aria-current]{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
+h2{font-size:clamp(40px,8vw,104px);font-weight:400;line-height:1;letter-spacing:-.045em;text-wrap:balance}
+h3{font-size:clamp(24px,3vw,34px);font-weight:400;line-height:1.15;letter-spacing:-.025em}
+.wall{columns:3;column-gap:12px;margin-top:4px}
+@media(max-width:1000px){.wall{columns:2}}@media(max-width:560px){.wall{columns:1}}
+.card{display:block;break-inside:avoid;margin-bottom:12px;background:var(--sheet);text-decoration:none}
+.art{position:relative;overflow:hidden;color:#171717}
+.art svg{width:100%;height:100%}
+.card .cap{display:flex;justify-content:space-between;gap:16px;padding:12px 14px 13px;font-size:15px;line-height:1.35}
+.cap span:last-child{color:var(--mute)}
+.card svg{transition:transform .5s cubic-bezier(.2,.8,.2,1)}.card:hover svg{transform:scale(1.04)}
+.rows{list-style:none;padding:0;margin-top:clamp(28px,5vw,56px)}
+.rows a,.rows .r{display:grid;grid-template-columns:minmax(0,auto) minmax(24px,1fr) auto;gap:16px;align-items:center;padding:14px 0;text-decoration:none}
+.rows b{font-weight:400;font-size:clamp(18px,1.9vw,22px);line-height:1.3;max-width:34em}
+.rows small{display:block;font-size:15px;color:var(--mute);line-height:1.45;margin-top:3px}
+.rows i{height:1px;background:var(--hair);transition:background .2s}.rows a:hover i{background:var(--ink)}
+.rows em{font-style:normal;color:var(--mute);font-variant-numeric:tabular-nums}
+.sec{margin-top:clamp(48px,7vw,88px)}.sec .rows{margin-top:14px}
+.proj h2{padding-block:clamp(12px,3vw,40px) clamp(24px,4vw,48px);max-width:13em}
+.hero{background:var(--sheet)}.hero svg{overflow:visible}.hero .art{height:clamp(280px,62vh,640px)}
+.text{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);gap:20px 48px;margin-top:clamp(32px,5vw,64px)}
+.text p{max-width:62ch}.text p+p{margin-top:16px}
+.facts{font-size:15px;line-height:1.5;color:var(--mute)}.facts b{display:block;font-weight:500;color:var(--ink)}.facts p+p{margin-top:12px}
+.demo{background:var(--sheet);margin-top:clamp(32px,5vw,64px);display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+.demo svg{width:100%;height:auto;max-height:560px}.demo>div{padding:clamp(20px,3.5vw,44px);display:flex;flex-direction:column;justify-content:center;gap:16px;align-items:flex-start}
+.demo output{font-size:20px;line-height:1.35;min-height:2.7em}
+.demo label{width:100%}.demo input{display:block;width:100%;height:44px;accent-color:var(--blue)}
+.demo button{background:var(--ink);color:var(--sheet);min-height:44px;padding:0 20px}.demo button.alt{background:none;color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.q{cursor:pointer}
+.next{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}.next .card{margin:0}.next .art{aspect-ratio:4/3!important}
+@media(max-width:760px){.text,.demo{grid-template-columns:minmax(0,1fr)}.next{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:400px){.top{gap:12px;font-size:15px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="home">
+  <nav id="map" aria-label="Frames"><i id="track"></i></nav>
+  <main id="view"><div id="stage">
+    <section class="frame"><div class="sheet">
+      <div id="ball"><svg viewBox="-100 -100 200 200" aria-hidden="true"><circle r="100" fill="var(--orange)"/><ellipse rx="100" ry="30" fill="none" stroke="#171717"/></svg>
+        <svg id="ket" viewBox="-100 -100 200 200" aria-hidden="true"><line y2="-88" stroke="#171717" stroke-width="3"/><circle cy="-88" r="7" fill="#171717"/><circle r="3" fill="#171717"/></svg></div>
+      <h1 aria-label="Zeyu Yang is a doctoral researcher in quantum machine learning at Aalto"><span><i>Zeyu Yang</i></span><span><i>is a doctoral</i></span><span><i>researcher in</i></span><span><i>quantum machine</i></span><span><i>learning at Aalto</i></span></h1>
+    </div></section>
+    <a class="frame" href="#research" data-name="Research"><div class="sheet"><div class="mini" id="mini"></div></div></a>
+    <a class="frame" href="#twirling" data-name="Twirling"><div class="sheet"><canvas id="rose" aria-hidden="true"></canvas></div></a>
+    <a class="frame" href="#reuploading" data-name="Data re-uploading"><div class="sheet"><div class="huge xt" aria-hidden="true"><b>x</b><b>θ</b><b>x</b><b>θ</b><b>x</b><b>θ</b></div></div></a>
+    <a class="frame" href="#decoder" data-name="Error correction"><div class="sheet" id="code"></div></a>
+    <a class="frame" href="#strengthsense" data-name="StrengthSense"><div class="sheet" id="imu"></div></a>
+    <a class="frame" href="#papers" data-name="Papers"><div class="sheet"><div class="huge" aria-hidden="true">Papers</div></div></a>
+    <a class="frame" href="#path" data-name="Path"><div class="sheet yel"><div class="lines"><p><span>2015</span>Software</p><p><span>2019</span>Cryptography</p><p><span>2023</span>Quantum</p></div></div></a>
+    <section class="frame" data-name="Contact"><div class="sheet contact">
+      <a href="https://github.com/yzy1997" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://scholar.google.com/citations?user=Op6af7gAAAAJ" target="_blank" rel="noopener">Scholar</a>
+      <a href="https://orcid.org/0000-0002-8961-7001" target="_blank" rel="noopener">ORCID</a>
+      <a href="https://www.linkedin.com/in/%E6%B3%BD%E5%AE%87-%E6%9D%A8-769a10120/" target="_blank" rel="noopener">LinkedIn</a>
+      <button id="mail"><b aria-live="polite">Email</b><small>zeyu.yang@aalto.fi</small></button>
+    </div></section>
+  </div></main>
+  <button id="cross" aria-label="Toggle outline mode" aria-pressed="false"></button>
+</div>
+<div id="page"></div>
+
+<script>
+{
+const $=i=>document.getElementById(i),root=document.documentElement,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const seq=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
+const svg=(vb,s,fit='slice')=>`<svg viewBox="${vb}" preserveAspectRatio="xMidYMid ${fit}" aria-hidden="true">${s}</svg>`;
+
+/* ---------- pictures ---------- */
+const CH=[[1,2,4,5],[3,4,6,7],[0,3],[5,8]];                      /* checks that see bit flips */
+const code=(err,big)=>{const D=190,a=k=>(k-1)*D,on=CH.map(c=>c.filter(q=>err.includes(q)).length%2);
+  const sq=(r,c,f)=>`<path d="M${a(c)} ${a(r)}h${D}v${D}h${-D}z" fill="var(--${f})"/>`,p=i=>on[i]?'red':'pink';
+  return svg('-360 -360 720 720',sq(0,0,'green')+sq(1,1,'green')+sq(0,1,p(0))+sq(1,0,p(1))+
+    `<path d="M0 -190a95 95 0 0 1 190 0z" fill="var(--green)"/><path d="M-190 190a95 95 0 0 0 190 0z" fill="var(--green)"/>
+     <path d="M-190 -190a95 95 0 0 0 0 190z" fill="var(--${p(2)})"/><path d="M190 0a95 95 0 0 1 0 190z" fill="var(--${p(3)})"/>`+
+    seq(9,i=>`<circle class="q" data-q="${i}" cx="${a(i%3)}" cy="${a(i/3|0)}" r="${err.includes(i)?40:26}" fill="${big||'#171717'}"/>`),'meet')};
+const imu=()=>svg('0 0 1200 720',seq(10,k=>{const f=.018+.006*((k*7)%5),p=k*1.7;let d='';
+  for(let x=-10;x<=1210;x+=6){const e=.18+.82*Math.exp(-(((x-(330+((k*137)%560)))/190)**2));
+    d+=(d?'L':'M')+x+' '+(72+k*64+e*(30*Math.sin(x*f*2.4+p)+16*Math.sin(x*f*5.3+p*2)+7*Math.sin(x*.31+p))).toFixed(1)}
+  return `<path d="${d}" fill="none" stroke="var(--red)" stroke-width="6" stroke-linejoin="round"/>`}));
+const rose=(n=20)=>seq(n,i=>`<ellipse rx="318" ry="105" fill="none" stroke="var(--blue)" stroke-width="5" transform="rotate(${i*180/n})"/>`);
+const ring=(n,r,f)=>seq(n,i=>f(r*Math.sin(i/n*2*Math.PI),-r*Math.cos(i/n*2*Math.PI),i));
+const P={
+  twirling:()=>svg('-420 -350 840 700',`<ellipse rx="318" ry="105" fill="var(--orange)" transform="rotate(-24)"/>`+rose()),
+  reup:()=>svg('0 0 800 600',`<g font-family="Georgia,serif" font-style="italic" font-size="560"><text x="-60" y="450">x</text><text x="230" y="450" fill="#0a5cff">θ</text><text x="530" y="450">x</text></g>`),
+  decoder:()=>code([4]),
+  sense:imu,
+  beam:()=>svg('0 0 800 600',seq(9,i=>`<ellipse cx="0" cy="-270" rx="${i===5?62:44}" ry="${i===5?285:215}" fill="${i===5?'#ffee00':'none'}" stroke="#171717" stroke-width="5" transform="translate(400 590) rotate(${-72+i*18}) translate(0 ${i===5?-15:55})"/>`)+`<circle cx="400" cy="590" r="46" fill="#171717"/>`),
+  signs:()=>svg('0 0 800 600',`<path d="M235 75L425 405H45z" fill="#fff" stroke="#ff484c" stroke-width="46" stroke-linejoin="round"/><circle cx="560" cy="215" r="135" fill="#0a5cff"/><path d="M560 285V150M505 200l55-55 55 55" stroke="#fff" stroke-width="30" fill="none"/><path d="M335 340h110l78 78v110l-78 78H335l-78-78V418z" fill="#ff484c"/><path d="M300 473h180" stroke="#fff" stroke-width="38"/><path d="M660 360l110 110-110 110-110-110z" fill="#ffee00" stroke="#fff" stroke-width="16"/>`),
+  continual:()=>svg('0 0 600 800',seq(5,i=>`<circle cx="${130+i*85}" cy="${150+i*125}" r="150" fill="${['#ff5a1f','#ff9fb4','#ffee00','#00af5a','#0a5cff'][i]}"/>`)),
+  kernel:()=>svg('0 0 800 800',seq(100,k=>{const i=k%10,j=k/10|0,g=Math.exp(-((i-j)**2)/7)*(((i<5)===(j<5))?1:.45);return `<circle cx="${85+i*70}" cy="${85+j*70}" r="${(5+29*g).toFixed(1)}" fill="${i===j?'#ff5a1f':'#171717'}"/>`})),
+  onehot:()=>svg('0 0 800 600',seq(35,k=>{const c=k%7,r=k/7|0,o=[1,4,2,6,3][r]===c;return `<rect x="${58+c*100}" y="${58+r*100}" width="84" height="84" fill="${o?'#171717':'none'}" stroke="#171717" stroke-width="4"/>`})),
+  pulse:()=>svg('0 0 800 450',seq(3,k=>{let d=`M-10 ${140+k*120}`;for(let x=0;x<=810;x+=6){let y=0;[[150+k*70,60],[430+k*40,38],[660-k*90,75]].forEach(([m,s],j)=>y+=(j===1?-.55:1)*Math.exp(-(((x-m)/s)**2)));d+=`L${x} ${(140+k*120-y*95).toFixed(1)}`}return `<path d="${d}" fill="none" stroke="${['#fff','#ffee00','#171717'][k]}" stroke-width="12"/>`})),
+  transmon:()=>svg('0 0 800 600',`<path d="M200 0V600M600 0V600M0 150H800M0 450H800" stroke="#171717" stroke-width="6"/>`+[[200,150],[600,150],[200,450],[600,450]].map(([x,y],i)=>`<path d="M${x-24} ${y-112}h48v88h88v48h-88v88h-48v-88h-88v-48h88z" fill="${i===2?'#ff5a1f':'#fff'}" stroke="#171717" stroke-width="8"/>`).join('')),
+  keys:()=>svg('-400 -300 800 600',ring(7,225,(x,y)=>`<path d="M0 0L${x} ${y}" stroke="#fff" stroke-width="10"/>`)+ring(7,225,(x,y)=>`<circle cx="${x}" cy="${y}" r="44" fill="#fff"/>`)+`<circle r="105" fill="#ffee00"/><circle cy="-20" r="30" fill="#171717"/><path d="M-15 0h30l12 62h-54z" fill="#171717"/>`),
+  lattice:()=>svg('0 0 600 800',seq(108,k=>{const i=k%9,j=k/9|0;return `<circle cx="${20+i*78+j*22-110}" cy="${30+j*68}" r="${i===4&&j===5?34:11}" fill="${i===4&&j===5?'#ff484c':'#171717'}"/>`})),
+  federated:()=>svg('0 0 800 600',seq(4,i=>`<path d="M${145+i*170} 170V330L400 440" fill="none" stroke="#171717" stroke-width="8"/><rect x="${80+i*170}" y="70" width="130" height="130" fill="${['#ff9fb4','#0a5cff','#ffee00','#00af5a'][i]}"/>`)+`<circle cx="400" cy="450" r="100" fill="#171717"/><path d="M350 450h100M400 400v100" stroke="#fff" stroke-width="16"/>`),
+  fewshot:()=>svg('0 0 800 600',[['#ff484c',230,220],['#0a5cff',560,190],['#00af5a',420,430]].map(([c,x,y],g)=>seq(16,i=>{const a=i*2.4+g,r=22*Math.sqrt(i+1)+18;return `<circle cx="${(x+r*1.25*Math.cos(a)).toFixed()}" cy="${(y+r*Math.sin(a)).toFixed()}" r="${i===2?28:11}" fill="${i===2?c:'none'}" stroke="${c}" stroke-width="5"/>`})).join('')),
+};
+
+/* ---------- content ---------- */
+const X='<a href="https://arxiv.org/abs/2610.18209" target="_blank" rel="noopener">arXiv:2610.18209</a>';
+/* id, title, year, picture, ground, ratio, paragraphs, facts, paper index, demo */
+const W=[
+ ['twirling','Twirling','2026','twirling','#fff','6/5',['Noise in a quantum processor has a direction. Average it over random rotations and the direction disappears. What remains is depolarizing noise, which is much simpler to reason about.','I work on ways to use this idea in quantum machine learning. This work is not published yet. Details to follow.'],[['Status','Not published yet'],['With','Yu Xiao']],-1,'twirl'],
+ ['strengthsense','StrengthSense','2026','sense','#fff','16/10',['An open dataset of everyday activities with diverse physical demands, recorded with ten Movesense motion sensors worn on the body.','Most activity datasets ask what a person is doing. This one is built around how physically demanding the activity is. It also became a test bed for my own quantum models, because it is small, noisy and real.','The ten traces above stand for the ten sensors. They are drawn, not recorded.'],[['Sensors','Ten Movesense IMUs'],['Published','ACM ISWC 2026'],['Featured by','Movesense']],0],
+ ['reuploading','Data re-uploading','2026','reup','#fff','4/3',['A re-uploading circuit reads the same input several times, with trainable gates in between. Each reading lets the circuit express faster changes in the input, so even a single qubit can draw a rich function.','I study what such circuits add to classical networks on real data, how to place them inside a larger model, and what noise does to them. Each model is compared with a matched classical baseline.'],[['Used for','Traffic signs, beam prediction, continual learning, activity recognition']],-1,'fourier'],
+ ['decoder','Learning to decode','2026','decoder','#fff','1/1',['A surface code spreads one logical qubit over many physical ones. Its checks report where something went wrong, and a decoder works out what happened.','I train neural networks to do the decoding. This work is not published yet. Details to follow.'],[['Status','Not published yet']],-1,'decode'],
+ ['beams','Finding the right beam','2026','beam','#ff9fb4','4/3',['A millimetre-wave base station has to point a narrow beam at a moving user. I study how quantum-classical models can help to find it.','This work is not published yet. Details to follow.'],[['Status','Not published yet']],-1],
+ ['signs','Rare traffic signs','2026','signs','#d9e6ff','4/3',['Some traffic signs appear thousands of times in a dataset and others only a handful of times. A useful classifier has to handle both.','I place a small re-uploading circuit behind a classical vision network and ask where it helps, especially in the long tail of rare classes.'],[['Data','TSRD and MTSD'],['Focus','Long-tail classes']],-1],
+ ['continual','Learning without forgetting','2026','continual','#fff','3/4',['A network that learns a new task tends to overwrite the old one. We built a hybrid quantum-classical module for continual learning that can be attached to different classical backbones.','I presented this work in Kobe in April 2026.'],[['Published','IEEE QCNC 2026'],['Talk','Oral presentation, Kobe']],1],
+ ['pulses','Below the gates','2026','pulse','#ff5a1f','16/9',['Quantum gates are an abstraction. Underneath, a processor plays shaped microwave pulses. I write the data and the trainable parameters into those pulses directly.','The schedules become much shorter than the gate version. Shorter schedules leave less time for noise, but strong pulses can push a transmon out of its two working levels, so training has to keep that leakage in check.'],[['Application','Wearable activity recognition'],['Tools','Pulse-level simulation']],-1],
+ ['kernels','Is there an advantage here?','2026','kernel','#e6e1ff','1/1',['Can a quantum kernel help on a given dataset? I look for ways to answer that before training a quantum model.','This work is not published yet. Details to follow.'],[['Status','Not published yet']],-1],
+ ['one-hot','Exactly one','2026','onehot','#ffee00','4/3',['Many optimisation problems contain a rule like “choose exactly one”. Quantum annealers usually enforce it with an energy penalty, and that penalty costs performance.','An alternative is to start with one excitation and only let it move. The rule then holds by construction. I compare the two approaches through their minimum energy gaps.'],[['Method','Exact minimum-gap analysis'],['Tools','QuTiP, Python']],-1],
+ ['transmons','Drawing the chip','2026','transmon','#cfeee0','4/3',['I study how the layout of a superconducting chip can follow the problem it has to solve.','This work is not published yet. Details to follow.'],[['Status','Not published yet']],-1],
+ ['few-shot','A few examples','2026','fewshot','#fff','4/3',['Recognising an action from a few labelled clips is hard, and harder when the clips come from a different domain than the training data. This work uses the unlabelled test clips themselves to correct the class estimates, with no extra training.','Led by C. Li. Presented as an oral at the WILD VISION workshop.'],[['Venue','BMVC 2026 Workshop'],['Preprint',X]],2],
+ ['group-keys','One key for a group','2023','keys','#0a5cff','4/3',['How can a group of people agree on a secret key over a public channel, and be sure that nobody is impersonating a member? This protocol combines elliptic-curve key exchange with short signatures.','It comes from my master’s work in cyberspace security at UESTC.'],[['Published','J. Information Security and Applications'],['Advisor','Fagen Li']],3],
+ ['lattice-keys','Keys for a quantum world','2022','lattice','#cfeaff','3/4',['A large quantum computer would break elliptic-curve keys. Lattice problems are believed to resist it. This protocol builds an authenticated group key from the learning-with-errors problem in two rounds, and lets members join and leave.','Led by Z. Wang. I went on to work on the machines that this protocol defends against.'],[['Published','J. Systems Architecture'],['Assumption','Learning with errors']],5],
+ ['private-learning','Learning from hidden data','2023','federated','#fff','4/3',['In federated learning, devices train a shared model without sending their data. Their updates can still leak information. This scheme protects the updates with homomorphic encryption and secret sharing.','Led by Z. Shi.'],[['Published','Telecommunication Systems'],['Method','Homomorphic encryption, secret sharing']],4],
+];
+const PP=[
+ ['StrengthSense: A dataset of IMU signals capturing everyday activities with diverse physical demands','Z. Yang, Z. Liu, Y. Zhang, C. Leite, Y. Xiao. ACM ISWC, 209–215','2026'],
+ ['A portable hybrid quantum-classical neural network for continual learning','Z. Yang, Y. Bai, C. Li, Y. Xiao. IEEE QCNC, 1058–1064','2026'],
+ ['Closing the estimation gap: training-free transductive inference for cross-domain few-shot action recognition','C. Li, Z. Yang, Y. Xiao. BMVC Workshop WILD VISION, oral','2026','https://arxiv.org/abs/2610.18209'],
+ ['A group key agreement protocol based on ECDH and short signature','Z. Yang, Z. Wang, F. Qiu, F. Li. J. Information Security and Applications 72, 103388','2023'],
+ ['A privacy preserving federated learning scheme using homomorphic encryption and secret sharing','Z. Shi, Z. Yang, A. Hassan, et al. Telecommunication Systems 82, 419–433','2023'],
+ ['A two rounds dynamic authenticated group key agreement protocol based on LWE','Z. Wang, Z. Yang, F. Li. J. Systems Architecture 133, 102756','2022']];
+const paper=p=>`<li><a href="${p[3]||'https://scholar.google.com/scholar?q='+encodeURIComponent(p[0])}" target="_blank" rel="noopener"><b>${p[0]}<small>${p[1]}</small></b><i></i><em>${p[2]}</em></a></li>`;
+const row=([a,b,c])=>`<li class="r"><b>${a}${b?`<small>${b}</small>`:''}</b>${c?`<i></i><em>${c}</em>`:''}</li>`;
+const art=(w,r)=>`<div class="art" style="background:${w[4]};${r?`aspect-ratio:${w[5]}`:''}">${P[w[3]]()}</div>`;
+const card=w=>`<a class="card" href="#${w[0]}">${art(w,1)}<div class="cap"><span>${w[1]}</span><span>${w[2]}</span></div></a>`;
+const top=k=>`<nav class="top" aria-label="Site"><a href="#">Zeyu Yang</a>${[['research','Research'],['papers','Papers'],['path','Path']].map(([h,t])=>`<a href="#${h}"${h===k?' aria-current="page"':''}>${t}</a>`).join('')}</nav>`;
+
+/* ---------- demos ---------- */
+const demos={
+ twirl:{html:`<svg id="d" viewBox="-300 -260 600 520" role="img" aria-label="A circle of states squeezed by averaged noise"></svg><div><h3>Average it yourself</h3><p>The dashed circle is a slice of pure states. Dephasing squeezes it into the orange shape. Average over more random rotations and the shape becomes round.</p><label for="k">Random rotations<input id="k" type="range" min="0" max="8" value="0"></label><output id="o" for="k"></output><button id="b">New rotations</button></div>`,
+  run(){let R=[];const rot=()=>{let q=[0,0,0,0].map(()=>Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(2*Math.PI*Math.random()));const n=Math.hypot(...q);const[x,y,z,w]=q.map(v=>v/n);return[2*(x*z+w*y),2*(y*z-w*x),1-2*(x*x+y*y)]};
+   const roll=()=>{R=Array.from({length:255},rot)};
+   const draw=()=>{const n=2**+$('k').value,l=.3,v=[[0,0,1],...R].slice(0,n);let a=0,b=0,c=0;v.forEach(([x,,z])=>{a+=x*x;b+=x*z;c+=z*z});a=l+(1-l)*a/n;b=(1-l)*b/n;c=l+(1-l)*c/n;
+    let d='';for(let i=0;i<=90;i++){const t=i/90*2*Math.PI,x=Math.cos(t),z=Math.sin(t);d+=(i?'L':'M')+(220*(a*x+b*z)).toFixed(1)+' '+(-220*(b*x+c*z)).toFixed(1)}
+    $('d').innerHTML=`<path d="${d}z" fill="var(--orange)"/><circle r="220" fill="none" stroke="var(--ink)" stroke-width="2" stroke-dasharray="6 7"/>`;
+    const h=Math.hypot(a-c,2*b)/2,m=(a+c)/2;$('o').textContent=`${n} rotation${n>1?'s':''}. Longest axis ${((m+h)/(m-h)).toFixed(2)} times the shortest.`};
+   roll();draw();$('k').oninput=draw;$('b').onclick=()=>{roll();if($('k').value==='0')$('k').value=2;draw()}}},
+ fourier:{html:`<svg id="d" viewBox="0 0 600 420" role="img" aria-label="Output of a one-qubit circuit as a function of its input"></svg><div><h3>One qubit, read again</h3><p>The curve is the output of a one-qubit circuit as the input x goes from −π to π. With L uploads it can contain frequencies up to L.</p><label for="k">Uploads<input id="k" type="range" min="1" max="8" value="3"></label><output id="o" for="k"></output><button id="b">New parameters</button></div>`,
+  run(){let T=[];const roll=()=>{T=Array.from({length:9},()=>[Math.random()*6.283,Math.random()*6.283])};
+   /* Bloch vector: data turns it about x, parameters turn it about y and z */
+   const f=(x,L)=>{let v=[0,0,1];const t=(i,j,a)=>{const c=Math.cos(a),s=Math.sin(a),p=v[i],q=v[j];v[i]=c*p-s*q;v[j]=s*p+c*q};t(2,0,T[0][0]);t(0,1,T[0][1]);for(let l=1;l<=L;l++){t(1,2,x);t(2,0,T[l][0]);t(0,1,T[l][1])}return v[2]};
+   const draw=()=>{const L=+$('k').value;let d='';for(let i=0;i<=300;i++)d+=(i?'L':'M')+(i*2)+' '+(210-165*f((i/150-1)*Math.PI,L)).toFixed(1);
+    $('d').innerHTML=`<path d="M0 45H600M0 375H600" stroke="var(--hair)" stroke-width="1.5"/><path d="M0 210H600" stroke="var(--line)" stroke-width="1.5"/><path d="${d}" fill="none" stroke="var(--blue)" stroke-width="7" stroke-linejoin="round"/><g fill="var(--mute)" font-size="16"><text x="8" y="36">1</text><text x="8" y="398">−1</text></g>`;
+    $('o').textContent=`${L} upload${L>1?'s':''}, frequencies up to ${L}.`};
+   roll();draw();$('k').oninput=draw;$('b').onclick=()=>{roll();draw()}}},
+ decode:{html:`<div id="d" style="padding:0;display:block"></div><div><h3>Break it, then fix it</h3><p>Click the dots to flip qubits. The checks that notice turn red. The decoder sees only those checks and picks the smallest set of flips that explains them.</p><output id="o" aria-live="polite"></output><div class="btns"><button id="b">Decode</button><button id="c" class="alt">Clear</button></div></div>`,
+  run(){let e=[4];const syn=m=>CH.reduce((s,c,i)=>s|(c.filter(q=>m>>q&1).length%2)<<i,0),bits=m=>[0,1,2,3,4,5,6,7,8].filter(q=>m>>q&1);
+   const draw=t=>{$('d').innerHTML=code(e,'var(--ink)');$('d').querySelectorAll('.q').forEach(c=>{const q=+c.dataset.q;c.setAttribute('tabindex',0);c.setAttribute('role','button');c.setAttribute('aria-label',`Flip qubit ${q+1}`);
+      const go=()=>{e=e.includes(q)?e.filter(v=>v!==q):[...e,q];draw();$('d').querySelector(`[data-q="${q}"]`).focus({preventScroll:true})};c.onclick=go;c.onkeydown=k=>{if(k.key==='Enter'||k.key===' '){k.preventDefault();go()}}});
+      $('d').firstChild.removeAttribute('aria-hidden');
+      const n=CH.filter(c=>c.filter(q=>e.includes(q)).length%2).length;$('o').textContent=t||`${e.length} flipped, ${n} check${n===1?'':'s'} lit.`};
+   draw();$('c').onclick=()=>{e=[];draw()};
+   $('b').onclick=()=>{const m=e.reduce((s,q)=>s|1<<q,0);let best=0,w=99;for(let k=0;k<512;k++)if(syn(k)===syn(m)&&bits(k).length<w){w=bits(k).length;best=k}
+     const left=m^best,bad=bits(left).filter(q=>q<3).length%2,g=bits(best).map(q=>q+1).join(' and ');e=bits(left);
+     draw((w?`It flipped qubit ${g}. `:'It saw nothing to fix. ')+(bad?'The checks are quiet, but the logical qubit is now wrong.':'The logical qubit is safe.'))}}},
+};
+
+/* ---------- pages ---------- */
+const pages={
+ research:()=>top('research')+`<main><h2 style="position:absolute;clip-path:inset(50%)">Research</h2><div class="wall">${W.map(card).join('')}</div></main>`,
+ papers:()=>top('papers')+`<main><h2>Papers</h2><ul class="rows">${PP.map(paper).join('')}</ul><p style="margin-top:24px"><a href="https://scholar.google.com/citations?user=Op6af7gAAAAJ" target="_blank" rel="noopener">Google Scholar profile</a></p></main>`,
+ path:()=>top('path')+`<main><h2>From keys to qubits</h2>${[
+   ['Education',[['Doctoral researcher, Aalto University','Electrical engineering, advised by Prof. Yu Xiao','2023–2027 (expected)'],['M.Eng. in cyberspace security, UESTC','Advised by Prof. Fagen Li','2019–2022'],['B.Eng. in software engineering, UESTC','','2015–2019']]],
+   ['Funding and awards',[['China Scholarship Council doctoral scholarship','','2023–2027'],['Second Prize, Tianrongxin Cup','6th National College Cryptography Mathematics Challenge','2021'],['Third Prize, Huawei Cup','Mathematical Modeling Competition, UESTC','2021']]],
+   ['Talks and events',[['IEEE QCNC, Kobe','Oral presentation','2026'],['Doctoral PechaKucha, Aalto','','2025'],['Ubicom, Aalto','','2025']]],
+   ['Tools',[['Quantum','PennyLane, Qiskit, QuTiP, Stim, PyMatching, IQM client',''],['Machine learning','PyTorch, scikit-learn, Hugging Face Transformers',''],['Chip design','Qiskit Metal, Ansys Q3D and HFSS','']]]
+  ].map(([t,r])=>`<section class="sec"><h3>${t}</h3><ul class="rows">${r.map(row).join('')}</ul></section>`).join('')}</main>`};
+const project=i=>{const w=W[i],d=demos[w[9]];
+  return top('research')+`<main class="proj"><h2>${w[1]}</h2><div class="hero">${['sense','pulse','lattice','transmon'].includes(w[3])?art(w):art(w).replace('xMidYMid slice','xMidYMid meet')}</div>
+   <div class="text"><div class="facts">${w[7].map(([a,b])=>`<p><b>${a}</b>${b}</p>`).join('')}</div><div>${w[6].map(p=>`<p>${p}</p>`).join('')}</div></div>
+   ${d?`<section class="demo">${d.html}</section>`:''}
+   ${w[8]>=0?`<section class="sec"><h3>Paper</h3><ul class="rows">${paper(PP[w[8]])}</ul></section>`:''}
+   <section class="sec"><h3>More research</h3><div class="next">${[1,2,3].map(k=>card(W[(i+k)%W.length])).join('')}</div></section></main>`};
+
+/* ---------- home canvas ---------- */
+const stage=$('stage'),frames=[...stage.children],track=$('track'),N=frames.length;
+$('code').innerHTML=code([4],'var(--ink)');$('imu').innerHTML=imu();
+$('mini').innerHTML=[4,9,7,5,10,8,12,11].map(i=>art(W[i])).join('');
+const labels=[];
+frames.forEach((f,i)=>{f.style.setProperty('--i',i);const n=f.dataset.name;
+  if(n){const l=document.createElement('div');l.className='label';l.textContent=n;f.prepend(l);labels.push(l)}
+  const b=document.createElement('button');b.setAttribute('aria-label',n||'Start');b.onclick=()=>go(i);$('map').append(b)});
+const huge=[...document.querySelectorAll('.huge')].map(el=>({el,i:frames.indexOf(el.closest('.frame')),over:0}));
+let step=1,px=1,min=.62,seg=50,cur=0,raf=0,last=0,saved=0,home=true,zoom=0;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),ease=t=>t*t*(3-2*t);
+const go=i=>scrollTo({top:clamp(i,0,N-1)*px,behavior:calm?'auto':'smooth'});
+/* one ellipse unfolds into the full flower as its frame reaches the centre */
+const rc=$('rose'),rx=rc.getContext('2d');let open=-1;
+const bloom=force=>{const s=calm?1:1-Math.min(1,Math.abs(cur-2)*1.25);if(s===open&&!force)return;open=s;
+  const w=rc.width,h=rc.height,k=Math.max(w/1200,h/720),wf=root.classList.contains('wf');
+  rx.setTransform(1,0,0,1,0,0);rx.clearRect(0,0,w,h);rx.strokeStyle=getComputedStyle(rc).color;rx.fillStyle='#ff5a1f';rx.lineWidth=wf?1.5/k:5;
+  for(let i=0;i<20;i++){rx.setTransform(k,0,0,k,w/2,h/2);rx.rotate((-24+s*i*9)*Math.PI/180);rx.beginPath();rx.ellipse(0,0,318,105,0,0,2*Math.PI);if(i||wf)rx.stroke();else rx.fill()}};
+const paint=()=>{
+  const s=1-(1-min)*ease(clamp(Math.min(cur,N-1-cur)/.8,0,1));
+  stage.style.transform=`translate3d(${-cur*step*s}px,0,0) scale(${s})`;
+  track.style.transform=`translate3d(${cur*seg}px,0,0)`;
+  if(s!==zoom){zoom=s;const inv=`scale(${1/s})`;for(const l of labels)l.style.transform=inv}
+  bloom();
+  for(const h of huge){const d=cur-h.i;if(Math.abs(d)<2)h.el.style.transform=`translate3d(${-h.over*(calm?.5:clamp((d+1)/2,0,1))}px,0,0)`}
+};
+const tick=t=>{const to=clamp(scrollY/px,0,N-1),dt=Math.min(50,t-last||16);last=t;
+  cur=calm||grab?to:cur+(to-cur)*(1-Math.exp(-dt/70));
+  if(Math.abs(to-cur)<.0004){cur=to;raf=0}else raf=requestAnimationFrame(tick);
+  paint()};
+const ask=()=>{if(home&&!raf){last=0;raf=requestAnimationFrame(tick)}};
+const size=()=>{if(!home)return;const at=scrollY/px,had=px>1;
+  step=stage.offsetWidth+parseFloat(getComputedStyle(root).getPropertyValue('--gap'));min=innerWidth/innerHeight<.8?.8:.62;px=Math.max(300,step*min);
+  seg=$('map').querySelector('button').offsetWidth;$('home').style.height=innerHeight+(N-1)*px+'px';
+  const q=Math.min(2,devicePixelRatio||1);rc.width=rc.clientWidth*q;rc.height=rc.clientHeight*q;bloom(true);
+  for(const h of huge)h.over=Math.max(0,h.el.scrollWidth-stage.offsetWidth);
+  if(had)scrollTo(0,at*px);paint();ask()};
+let grab=null,moved=false,v=0;
+addEventListener('scroll',ask,{passive:true});
+let iw=0;addEventListener('resize',()=>{if(matchMedia('(pointer:coarse)').matches&&innerWidth===iw)return;iw=innerWidth;size()});
+document.fonts?.ready.then(()=>{if(home)size()});
+const view=$('view');
+view.addEventListener('wheel',e=>{if(Math.abs(e.deltaX)>Math.abs(e.deltaY))scrollBy(0,e.deltaX)},{passive:true});
+view.addEventListener('pointerdown',e=>{moved=false;v=0;if(e.button===0)grab={x:e.clientX,y:scrollY}});
+addEventListener('pointermove',e=>{if(!home)return;
+  if(e.pointerType==='mouse'&&cur<1.2){const b=$('ball').getBoundingClientRect();$('ket').style.transform=`rotate(${Math.atan2(e.clientY-b.y-b.height/2,e.clientX-b.x-b.width/2)*180/Math.PI+90}deg)`}
+  if(!grab)return;const dx=e.clientX-grab.x;if(Math.abs(dx)>6&&!moved){moved=true;view.classList.add('drag')}
+  if(moved){const y=clamp(grab.y-dx,0,(N-1)*px);v=y-scrollY;scrollTo(0,y)}},{passive:true});
+const drop=()=>{if(!grab)return;grab=null;view.classList.remove('drag');if(moved&&!calm&&Math.abs(v)>2)scrollTo({top:scrollY+v*12,behavior:'smooth'})};
+addEventListener('pointerup',drop);addEventListener('pointercancel',drop);
+view.addEventListener('dragstart',e=>e.preventDefault());
+view.addEventListener('click',e=>{if(moved){e.preventDefault();e.stopPropagation();moved=false}},true);
+stage.addEventListener('focusin',e=>{if(e.target.matches(':focus-visible')){view.scrollLeft=0;go(frames.indexOf(e.target.closest('.frame')))}});
+addEventListener('keydown',e=>{if(!home||e.metaKey||e.ctrlKey||e.altKey)return;const n=Math.round(scrollY/px),i={ArrowRight:n+1,ArrowDown:n+1,ArrowLeft:n-1,ArrowUp:n-1,Home:0,End:N-1}[e.key];if(i!==undefined){e.preventDefault();go(i)}});
+$('cross').onclick=()=>{$('cross').setAttribute('aria-pressed',root.classList.toggle('wf'));bloom(true)};
+const theme=new MutationObserver(()=>bloom(true));theme.observe(root,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>bloom(true));
+$('mail').onclick=async()=>{const b=$('mail').firstChild;try{await navigator.clipboard.writeText('zeyu.yang@aalto.fi');b.textContent='Copied'}catch{}setTimeout(()=>b.textContent='Email',1500)};
+
+/* ---------- routes ---------- */
+try{history.scrollRestoration='manual'}catch{}
+const spots={};let here=null;
+const route=()=>{const h=location.hash.slice(1),i=W.findIndex(w=>w[0]===h),html=pages[h]?pages[h]():i>=0?project(i):'';
+  if(here!==null)spots[here]=here===''?saved:last2;
+  here=html?h:'';home=!html;root.classList.toggle('sub',!home);
+  cancelAnimationFrame(raf);raf=0;
+  if(home){$('page').replaceChildren();document.title='Zeyu Yang';px=1;size();scrollTo(0,(spots['']||0)*px);cur=spots['']||0;paint()}
+  else{const p=$('page');p.innerHTML=html;p.style.animation='none';p.offsetWidth;p.style.animation='';
+    document.title=(i>=0?W[i][1]:h[0].toUpperCase()+h.slice(1))+' · Zeyu Yang';
+    const d=i>=0&&demos[W[i][9]];if(d)d.run();
+    scrollTo(0,h==='research'?spots[h]||0:0)}};
+/* remember where each view was before the browser changes the hash */
+let last2=0;addEventListener('scroll',()=>{if(home)saved=clamp(scrollY/px,0,N-1);else last2=scrollY},{passive:true});
+document.addEventListener('click',e=>{const a=e.target.closest('a[href="#"]');if(a){e.preventDefault();history.pushState(null,'',location.pathname+location.search);route()}});
+addEventListener('hashchange',route);addEventListener('popstate',()=>{if((location.hash.slice(1)||'')!==here)route()});
+route();
+}
+</script>
+</body>
+</html>
