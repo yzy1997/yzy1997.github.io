@@ -148,7 +148,7 @@ h3{font-size:clamp(24px,3vw,34px);font-weight:400;line-height:1.15;letter-spacin
       <button id="mail"><b aria-live="polite">Email</b><small>zeyu.yang@aalto.fi</small></button>
     </div></section>
   </div></main>
-  <p class="copy">© 2026 Zeyu Yang</p>
+  <p class="copy">© 2026 Zeyu Yang. Design inspired by <a href="https://rauno.me" target="_blank" rel="noopener">rauno.me</a></p>
   <button id="cross" aria-label="Toggle outline mode" aria-pressed="false"></button>
 </div>
 <div id="page"></div>
@@ -349,7 +349,7 @@ const route=()=>{const h=location.hash.slice(1),i=W.findIndex(w=>w[0]===h),html=
   here=html?h:'';home=!html;root.classList.toggle('sub',!home);
   cancelAnimationFrame(raf);raf=0;
   if(home){$('page').replaceChildren();document.title='Zeyu Yang';px=1;size();scrollTo(0,(spots['']||0)*px);cur=spots['']||0;paint()}
-  else{const p=$('page');p.innerHTML=html+'<footer class="copy">© 2026 Zeyu Yang</footer>';p.style.animation='none';p.offsetWidth;p.style.animation='';
+  else{const p=$('page');p.innerHTML=html+'<footer class="copy">© 2026 Zeyu Yang. Design inspired by <a href="https://rauno.me" target="_blank" rel="noopener">rauno.me</a></footer>';p.style.animation='none';p.offsetWidth;p.style.animation='';
     document.title=(i>=0?W[i][1]:h[0].toUpperCase()+h.slice(1))+' · Zeyu Yang';
     const d=i>=0&&demos[W[i][9]];if(d)d.run();
     scrollTo(0,h==='research'?spots[h]||0:0)}};
