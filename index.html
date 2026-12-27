@@ -268,9 +268,9 @@ const pages={
  path:()=>top('path')+`<main><h2>From keys to qubits</h2>${[
    ['Education',[['Doctoral researcher, Aalto University','Electrical engineering, advised by Prof. Yu Xiao','2023–2027 (expected)'],['M.Eng. in cyberspace security, UESTC','Advised by Prof. Fagen Li','2019–2022'],['B.Eng. in software engineering, UESTC','','2015–2019']]],
    ['Funding and awards',[['China Scholarship Council doctoral scholarship','','2023–2027'],['Second Prize, Tianrongxin Cup','6th National College Cryptography Mathematics Challenge','2021'],['Third Prize, Huawei Cup','Mathematical Modeling Competition, UESTC','2021']]],
-   ['Talks and events',[['IEEE QCNC, Kobe','Oral presentation','2026'],['Doctoral PechaKucha, Aalto','','2025'],['Ubicom, Aalto','','2025']]],
+   ['Talks, events and news',[['IEEE QCNC, Kobe','Oral presentation','2026'],['StrengthSense featured by Movesense','News article on our open dataset',...MORE.strengthsense[1][1][0].slice(2)],['Doctoral PechaKucha, Aalto','','2025'],['Ubicom, Aalto','','2025']]],
    ['Tools',[['Quantum','PennyLane, Qiskit, QuTiP, Stim, PyMatching, IQM client',''],['Machine learning','PyTorch, scikit-learn, Hugging Face Transformers',''],['Chip design','Qiskit Metal, Ansys Q3D and HFSS','']]]
-  ].map(([t,r])=>`<section class="sec"><h3>${t}</h3><ul class="rows">${r.map(row).join('')}</ul></section>`).join('')}</main>`};
+  ].map(([t,r])=>`<section class="sec"><h3>${t}</h3><ul class="rows">${r.map(x=>x[3]?paper(x):row(x)).join('')}</ul></section>`).join('')}</main>`};
 const project=i=>{const w=W[i],d=demos[w[9]];
   return top('research')+`<main class="proj"><h2>${w[1]}</h2><div class="hero">${['sense','pulse','lattice','transmon'].includes(w[3])?art(w):art(w).replace('xMidYMid slice','xMidYMid meet')}</div>
    <div class="text"><div class="facts">${w[7].map(([a,b])=>`<p><b>${a}</b>${b}</p>`).join('')}</div><div>${w[6].map(p=>`<p>${p}</p>`).join('')}</div></div>
