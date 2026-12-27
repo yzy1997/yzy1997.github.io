@@ -46,6 +46,7 @@ h1>span:nth-child(2) i{animation-delay:.07s}h1>span:nth-child(3) i{animation-del
 @keyframes up{from{transform:translateY(110%)}}
 .huge{position:absolute;top:calc(var(--H)*.04);left:0;white-space:nowrap;font-size:calc(var(--H)*.92);line-height:1;letter-spacing:-.06em;will-change:transform}
 .word{position:absolute;inset:0;display:grid;place-items:center;padding-bottom:.12em;white-space:nowrap;font-size:calc(var(--W)*.3);line-height:1;letter-spacing:-.05em}
+.word span{display:inline-block;will-change:transform}.word span:first-child{margin-right:-.03em}.lines p{will-change:transform}
 .xt{font-family:Georgia,"Times New Roman",serif;font-style:italic;letter-spacing:0}
 .xt b{font-weight:400;display:inline-block;padding-inline:.09em}.xt b:nth-child(even){color:var(--blue)}
 .yel{background:var(--yellow);color:#111}
@@ -139,7 +140,7 @@ h3{font-size:clamp(24px,3vw,34px);font-weight:400;line-height:1.15;letter-spacin
     <a class="frame" href="#reuploading" data-name="Data re-uploading"><div class="sheet"><div class="huge xt" aria-hidden="true"><b>x</b><b>θ</b><b>x</b><b>θ</b><b>x</b><b>θ</b></div></div></a>
     <a class="frame" href="#decoder" data-name="Error correction"><div class="sheet" id="code"></div></a>
     <a class="frame" href="#strengthsense" data-name="StrengthSense"><div class="sheet" id="imu"></div></a>
-    <a class="frame" href="#papers" data-name="Papers"><div class="sheet"><div class="word" aria-hidden="true">Papers</div></div></a>
+    <a class="frame" href="#papers" data-name="Papers"><div class="sheet"><div class="word" aria-hidden="true"><p><span>P</span><span>a</span><span>p</span><span>e</span><span>r</span><span>s</span></p></div></div></a>
     <a class="frame" href="#path" data-name="Path"><div class="sheet yel"><div class="lines"><p><span>2015</span>Software</p><p><span>2019</span>Cryptography</p><p><span>2023</span>Quantum</p></div></div></a>
     <section class="frame" data-name="Contact"><div class="sheet contact">
       <a href="https://github.com/yzy1997" target="_blank" rel="noopener">GitHub</a>
@@ -283,6 +284,8 @@ frames.forEach((f,i)=>{f.style.setProperty('--i',i);const n=f.dataset.name;
   if(n){const l=document.createElement('div');l.className='label';l.textContent=n;f.prepend(l);labels.push(l)}
   const b=document.createElement('button');b.setAttribute('aria-label',n||'Start');b.onclick=()=>go(i);$('map').append(b)});
 const huge=[...document.querySelectorAll('.huge')].map(el=>({el,i:frames.indexOf(el.closest('.frame')),over:0}));
+/* parts arrive one after another, rest while their frame is centred, then leave in the same order */
+const trains=[['.word','.word span',.2,.16],['.lines','.lines p',.3,.3]].map(([f,s,a,b])=>({i:frames.indexOf(document.querySelector(f).closest('.frame')),el:[...document.querySelectorAll(s)],a,b,at:9}));
 let step=1,px=1,min=.62,seg=50,cur=0,raf=0,last=0,saved=0,home=true,zoom=0;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),ease=t=>t*t*(3-2*t);
 const go=i=>scrollTo({top:clamp(i,0,N-1)*px,behavior:calm?'auto':'smooth'});
@@ -309,6 +312,8 @@ const paint=()=>{
   pulse();
   if(s!==zoom){zoom=s;const inv=`scale(${1/s})`;for(const l of labels)l.style.transform=inv}
   bloom();
+  if(!calm)for(const t of trains){const d=clamp(cur-t.i,-1.4,1.4),e=Math.sign(d)*Math.max(0,Math.abs(d)-.1);if(e===t.at)continue;t.at=e;
+    t.el.forEach((x,k)=>x.style.transform=`translate3d(${-e*stage.w*(t.a+t.b*(e<0?k:t.el.length-1-k))}px,0,0)`)}
   for(const h of huge){const d=cur-h.i;if(Math.abs(d)<2)h.el.style.transform=`translate3d(${-h.over*(calm?.5:clamp((d+1)/2,0,1))}px,0,0)`}
 };
 const tick=t=>{const to=clamp(scrollY/px,0,N-1),dt=Math.min(50,t-last||16);last=t;
@@ -317,7 +322,7 @@ const tick=t=>{const to=clamp(scrollY/px,0,N-1),dt=Math.min(50,t-last||16);last=
   paint()};
 const ask=()=>{if(home&&!raf){last=0;raf=requestAnimationFrame(tick)}};
 const size=()=>{if(!home)return;const at=scrollY/px,had=px>1;
-  step=stage.offsetWidth+parseFloat(getComputedStyle(root).getPropertyValue('--gap'));min=innerWidth/innerHeight<.8?.8:.62;px=Math.max(300,step*min);
+  stage.w=stage.offsetWidth;for(const t of trains)t.at=9;step=stage.w+parseFloat(getComputedStyle(root).getPropertyValue('--gap'));min=innerWidth/innerHeight<.8?.8:.62;px=Math.max(300,step*min);
   seg=$('map').querySelector('button').offsetWidth;$('home').style.height=innerHeight+(N-1)*px+'px';
   const q=Math.min(2,devicePixelRatio||1);rc.width=rc.clientWidth*q;rc.height=rc.clientHeight*q;bloom(true);wc.width=(N+2)*seg*q;wc.height=56*q;
   for(const h of huge)h.over=Math.max(0,h.el.scrollWidth-stage.offsetWidth);
