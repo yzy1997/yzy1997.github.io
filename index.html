@@ -63,10 +63,12 @@ h1>span:nth-child(2) i{animation-delay:.07s}h1>span:nth-child(3) i{animation-del
 .contact a:nth-of-type(3){bottom:var(--pad);left:var(--pad)}.contact a:nth-of-type(4){bottom:var(--pad);right:var(--pad)}
 #mail{cursor:copy;text-align:center}#mail b{font-weight:400;display:block}
 #mail small{display:block;font-size:15px;letter-spacing:0;line-height:1.5;color:var(--mute)}
-#map{position:fixed;top:20px;left:50%;transform:translateX(-50%);display:flex;z-index:5}
-#map button{width:var(--seg);height:44px;background:repeating-linear-gradient(to right,var(--line) 0 1px,transparent 1px calc(var(--seg)/5)) 0 50%/100% 18px no-repeat;position:relative}
-#map::after{content:"";width:1px;height:18px;background:var(--line);align-self:center}
-#track{position:absolute;left:0;top:13px;height:18px;width:calc(var(--seg) + 1px);background:var(--yellow);border:1px solid light-dark(#171717,#ffee00);pointer-events:none;will-change:transform}
+#map{position:fixed;top:12px;left:50%;transform:translateX(-50%);display:flex;z-index:5}
+#map button{width:var(--seg);height:56px;position:relative}
+#wave{position:absolute;top:0;left:calc(var(--seg)*-1);width:calc(100% + var(--seg)*2);height:56px;pointer-events:none;color:var(--ink)}
+.copy{font-size:14px;line-height:20px;color:var(--mute)}
+#home .copy{position:fixed;left:max(16px,calc(50vw - var(--W)/2));bottom:max(14px,env(safe-area-inset-bottom));z-index:3}
+#page .copy{margin-top:clamp(56px,8vw,96px)}
 #cross{position:fixed;bottom:max(16px,calc(50svh - var(--H)/2 - 62px));left:50%;width:44px;height:44px;transform:translateX(-50%);z-index:4}
 #cross::before,#cross::after{content:"";position:absolute;background:var(--ink);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
 #cross::before{left:21px;top:12px;width:2px;height:20px}#cross::after{left:12px;top:21px;width:20px;height:2px}
@@ -124,7 +126,7 @@ h3{font-size:clamp(24px,3vw,34px);font-weight:400;line-height:1.15;letter-spacin
 </head>
 <body>
 <div id="home">
-  <nav id="map" aria-label="Frames"><i id="track"></i></nav>
+  <nav id="map" aria-label="Frames"><canvas id="wave" aria-hidden="true"></canvas></nav>
   <main id="view"><div id="stage">
     <section class="frame"><div class="sheet">
       <div id="ball"><svg viewBox="-100 -100 200 200" aria-hidden="true"><circle r="100" fill="var(--orange)"/><ellipse rx="100" ry="30" fill="none" stroke="#171717"/></svg>
@@ -146,6 +148,7 @@ h3{font-size:clamp(24px,3vw,34px);font-weight:400;line-height:1.15;letter-spacin
       <button id="mail"><b aria-live="polite">Email</b><small>zeyu.yang@aalto.fi</small></button>
     </div></section>
   </div></main>
+  <p class="copy">© 2026 Zeyu Yang</p>
   <button id="cross" aria-label="Toggle outline mode" aria-pressed="false"></button>
 </div>
 <div id="page"></div>
@@ -269,7 +272,7 @@ const project=i=>{const w=W[i],d=demos[w[9]];
    <section class="sec"><h3>More research</h3><div class="next">${[1,2,3].map(k=>card(W[(i+k)%W.length])).join('')}</div></section></main>`};
 
 /* ---------- home canvas ---------- */
-const stage=$('stage'),frames=[...stage.children],track=$('track'),N=frames.length;
+const stage=$('stage'),frames=[...stage.children],N=frames.length;
 $('code').innerHTML=code([4],'var(--ink)');$('imu').innerHTML=imu();
 $('mini').innerHTML=[4,9,7,5,10,8,12,11].map(i=>art(W[i])).join('');
 const labels=[];
@@ -286,10 +289,21 @@ const bloom=force=>{const s=calm?1:1-Math.min(1,Math.abs(cur-2)*1.25);if(s===ope
   const w=rc.width,h=rc.height,k=Math.max(w/1200,h/720),wf=root.classList.contains('wf');
   rx.setTransform(1,0,0,1,0,0);rx.clearRect(0,0,w,h);rx.strokeStyle=getComputedStyle(rc).color;rx.fillStyle='#ff5a1f';rx.lineWidth=wf?1.5/k:5;
   for(let i=0;i<20;i++){rx.setTransform(k,0,0,k,w/2,h/2);rx.rotate((-24+s*i*9)*Math.PI/180);rx.beginPath();rx.ellipse(0,0,318,105,0,0,2*Math.PI);if(i||wf)rx.stroke();else rx.fill()}};
+/* minimap: a wave packet sits on the current frame, its carrier runs faster than its envelope */
+const wc=$('wave'),wx=wc.getContext('2d');
+const pulse=()=>{const q=wc.width/((N+2)*seg),w=wc.width/q,m=28,c=(cur+1.5)*seg,sg=seg*.62,k=2*Math.PI/(seg*.24),ph=calm?0:cur*9;
+  const env=x=>22*Math.exp(-(((x-c)/sg)**2)),ink=getComputedStyle(wc).color,wf=root.classList.contains('wf');
+  wx.setTransform(q,0,0,q,0,0);wx.clearRect(0,0,w,56);
+  const hull=new Path2D(),line=new Path2D();for(let x=c-3*sg;x<=c+3*sg;x++)hull.lineTo(x,m-env(x));for(let x=c+3*sg;x>=c-3*sg;x--)hull.lineTo(x,m+env(x));hull.closePath();
+  if(wf){wx.strokeStyle=ink;wx.lineWidth=.75;wx.stroke(hull)}else{wx.fillStyle='#ffee00';wx.fill(hull)}
+  line.moveTo(seg/2,m);for(let x=seg/2;x<=w-seg/2;x+=.5){const e=env(x);line.lineTo(x,m-(e>.05?e*.92*Math.cos(k*(x-c)-ph):0))}
+  wx.lineWidth=1.5;wx.lineJoin='round';wx.strokeStyle=ink;wx.stroke(line);
+  if(!wf){wx.save();wx.clip(hull);wx.strokeStyle='#171717';wx.stroke(line);wx.restore()}
+  wx.fillStyle=ink;for(let i=0;i<N;i++){const x=(i+1.5)*seg;if(Math.abs(x-c)>sg*1.7){wx.beginPath();wx.arc(x,m,2.5,0,7);wx.fill()}}};
 const paint=()=>{
   const s=1-(1-min)*ease(clamp(Math.min(cur,N-1-cur)/.8,0,1));
   stage.style.transform=`translate3d(${-cur*step*s}px,0,0) scale(${s})`;
-  track.style.transform=`translate3d(${cur*seg}px,0,0)`;
+  pulse();
   if(s!==zoom){zoom=s;const inv=`scale(${1/s})`;for(const l of labels)l.style.transform=inv}
   bloom();
   for(const h of huge){const d=cur-h.i;if(Math.abs(d)<2)h.el.style.transform=`translate3d(${-h.over*(calm?.5:clamp((d+1)/2,0,1))}px,0,0)`}
@@ -302,7 +316,7 @@ const ask=()=>{if(home&&!raf){last=0;raf=requestAnimationFrame(tick)}};
 const size=()=>{if(!home)return;const at=scrollY/px,had=px>1;
   step=stage.offsetWidth+parseFloat(getComputedStyle(root).getPropertyValue('--gap'));min=innerWidth/innerHeight<.8?.8:.62;px=Math.max(300,step*min);
   seg=$('map').querySelector('button').offsetWidth;$('home').style.height=innerHeight+(N-1)*px+'px';
-  const q=Math.min(2,devicePixelRatio||1);rc.width=rc.clientWidth*q;rc.height=rc.clientHeight*q;bloom(true);
+  const q=Math.min(2,devicePixelRatio||1);rc.width=rc.clientWidth*q;rc.height=rc.clientHeight*q;bloom(true);wc.width=(N+2)*seg*q;wc.height=56*q;
   for(const h of huge)h.over=Math.max(0,h.el.scrollWidth-stage.offsetWidth);
   if(had)scrollTo(0,at*px);paint();ask()};
 let grab=null,moved=false,v=0;
@@ -322,9 +336,9 @@ view.addEventListener('dragstart',e=>e.preventDefault());
 view.addEventListener('click',e=>{if(moved){e.preventDefault();e.stopPropagation();moved=false}},true);
 stage.addEventListener('focusin',e=>{if(e.target.matches(':focus-visible')){view.scrollLeft=0;go(frames.indexOf(e.target.closest('.frame')))}});
 addEventListener('keydown',e=>{if(!home||e.metaKey||e.ctrlKey||e.altKey)return;const n=Math.round(scrollY/px),i={ArrowRight:n+1,ArrowDown:n+1,ArrowLeft:n-1,ArrowUp:n-1,Home:0,End:N-1}[e.key];if(i!==undefined){e.preventDefault();go(i)}});
-$('cross').onclick=()=>{$('cross').setAttribute('aria-pressed',root.classList.toggle('wf'));bloom(true)};
-const theme=new MutationObserver(()=>bloom(true));theme.observe(root,{attributes:true,attributeFilter:['data-theme']});
-matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>bloom(true));
+$('cross').onclick=()=>{$('cross').setAttribute('aria-pressed',root.classList.toggle('wf'));bloom(true);pulse()};
+const theme=new MutationObserver(()=>{bloom(true);pulse()});theme.observe(root,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>{bloom(true);pulse()});
 $('mail').onclick=async()=>{const b=$('mail').firstChild;try{await navigator.clipboard.writeText('zeyu.yang@aalto.fi');b.textContent='Copied'}catch{}setTimeout(()=>b.textContent='Email',1500)};
 
 /* ---------- routes ---------- */
@@ -335,7 +349,7 @@ const route=()=>{const h=location.hash.slice(1),i=W.findIndex(w=>w[0]===h),html=
   here=html?h:'';home=!html;root.classList.toggle('sub',!home);
   cancelAnimationFrame(raf);raf=0;
   if(home){$('page').replaceChildren();document.title='Zeyu Yang';px=1;size();scrollTo(0,(spots['']||0)*px);cur=spots['']||0;paint()}
-  else{const p=$('page');p.innerHTML=html;p.style.animation='none';p.offsetWidth;p.style.animation='';
+  else{const p=$('page');p.innerHTML=html+'<footer class="copy">© 2026 Zeyu Yang</footer>';p.style.animation='none';p.offsetWidth;p.style.animation='';
     document.title=(i>=0?W[i][1]:h[0].toUpperCase()+h.slice(1))+' · Zeyu Yang';
     const d=i>=0&&demos[W[i][9]];if(d)d.run();
     scrollTo(0,h==='research'?spots[h]||0:0)}};
