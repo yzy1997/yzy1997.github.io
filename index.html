@@ -281,17 +281,40 @@ const group=(n,key,out=0,cx=230)=>Array.from({length:n},(_,i)=>{const a=i/n*2*Ma
 const swap=(n,p)=>{const out=mv(p,.08,.4),nw=mv(p,.45,.7),q=group(n,0,out);
   return q.map(([x,y,g])=>lin(230,205,x,y,H,4,1-g)).join('')+cir(230,205,46,nw>.5?G:Y)+lock(230,204,1,'#171717')+q.map(([x,y,g])=>cir(x,y,32,Sh,I)+cir(x,y,17,g?Y:nw>0?G:Y,'none',0,g?1:nw>0?nw:1)).join('')+txt(560,265,'left','middle',M,out)+txt(230,395,nw>.5?'new key':'shared key')};
 
+/* Bloch ball helpers for the twirling story, ported from my research talk */
+const mm=(A,B)=>A.map(r=>[0,1,2].map(j=>r[0]*B[0][j]+r[1]*B[1][j]+r[2]*B[2][j])),tp=A=>[0,1,2].map(i=>[A[0][i],A[1][i],A[2][i]]),ap=(A,v)=>A.map(r=>r[0]*v[0]+r[1]*v[1]+r[2]*v[2]);
+const crs=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],dg=(a,b,c)=>[[a,0,0],[0,b,0],[0,0,c]],ONE=dg(1,1,1),nrm=v=>{const n=Math.hypot(...v);return v.map(x=>x/n)};
+const qm=([w,x,y,z])=>[[1-2*(y*y+z*z),2*(x*y-z*w),2*(x*z+y*w)],[2*(x*y+z*w),1-2*(x*x+z*z),2*(y*z-x*w)],[2*(x*z-y*w),2*(y*z+x*w),1-2*(x*x+y*y)]];
+const spin3=(a,t)=>{const u=nrm(a),s=Math.sin(t/2);return qm([Math.cos(t/2),u[0]*s,u[1]*s,u[2]*s])},turn3=t=>mm(spin3([0,0,1],t*.53),mm(spin3([1,0,0],Math.sin(t*.37)*1.5+t*.21),spin3([0,1,0],t*.31)));
+const cam=v=>{const X=v[0]*.853-v[1]*.523,Q=v[0]*.523+v[1]*.853;return[X,v[2]*.955+Q*.296,-Q*.955+v[2]*.296]};
+const wires=(n,m)=>{const C=[],K=44,cu=f=>C.push(Array.from({length:K+1},(_,k)=>f(k/K*2*Math.PI)));for(let i=1;i<n;i++){const t=Math.PI*i/n;cu(a=>[Math.sin(t)*Math.cos(a),Math.sin(t)*Math.sin(a),Math.cos(t)])}for(let j=0;j<m;j++){const h=Math.PI*j/m;cu(a=>[Math.sin(a)*Math.cos(h),Math.sin(a)*Math.sin(h),Math.cos(a)])}return C};
+const FINE=wires(7,7),MID=wires(5,5),FEW=wires(2,2);
+const orb=(T,x,y,r,s,w=2,o=1,g=FINE)=>{const cf=[crs(T[1],T[2]),crs(T[2],T[0]),crs(T[0],T[1])];let F='',K='';for(const c of g){let l=null;for(const u of c){const q=cam(ap(T,u)),X=(x+q[0]*r).toFixed(1),Y=(y-q[1]*r).toFixed(1),f=cam(ap(cf,u))[2]>=0;if(l){const e=`M${l[0]} ${l[1]}L${X} ${Y}`;f&&l[2]?F+=e:K+=e}l=[X,Y,f]}}
+  return `<g fill="none" stroke="${s}" stroke-width="${w}" opacity="${o.toFixed(2)}"><path d="${K}" opacity=".25"/><path d="${F}"/></g>`};
+const pin=(v,x,y,r,s,hol)=>{const q=cam(v);return lin(x,y,x+q[0]*r,y-q[1]*r,s,5,q[2]<0?.55:1)+cir(x+q[0]*r,y-q[1]*r,9,hol?Sh:s,s,4)};
+const V1=nrm([.75,.25,.75]),V2=nrm([-.25,.85,.55]),read=(T,R)=>{const a=ap(T,ap(R,V1)),b=ap(T,ap(R,V2));return(1+a[0]*b[0]+a[1]*b[1]+a[2]*b[2])/2};
+/* 200 uniformly random rotations of one squeezed ball, and their running mean */
+const SHOTS=(()=>{let s=7;const rnd=()=>{s=s*16807%2147483647;return s/2147483647},g=()=>Math.sqrt(-2*Math.log(rnd()))*Math.cos(2*Math.PI*rnd()),T=dg(.4,.4,1),A=[],mean=[];let m=dg(0,0,0);
+  for(let n=1;n<=200;n++){const q=[g(),g(),g(),g()],l=Math.hypot(...q),R=qm(q.map(x=>x/l)),B=mm(tp(R),mm(T,R));A.push(B);m=m.map((r,i)=>r.map((x,j)=>x+(B[i][j]-x)/n));mean.push(m)}return{A,mean}})();
+
 const ST={
-twirling:{steps:[['Rotate the data','The input is a set of points in space. In every run of the circuit we turn it by a fresh random rotation.'],['Let the circuit carry it','The circuit is built to respect rotations. Turning the input turns everything inside, with no extra gate.'],['Noise loses its direction','Real noise prefers some direction. Seen from the turned data, that direction is different in every run.'],['Average','Over many runs all directions mix. What is left acts the same way in every direction.']],
+twirling:{dur:7500,steps:[['The state follows the data','Each point in space becomes the state of a qubit, drawn as an arrow in a ball. Turn the data and the arrows turn with it. The right answer does not change.'],['Noise picks a direction','Real noise squeezes the ball along some axes. Now the answer depends on how the data is turned. The usual remedy, the Pauli twirl, cannot undo a squeeze like this one.'],['Turn the data, not the circuit','We run the same circuit on turned data. On paper, this puts a rotation R before and after every step. Neighbouring pairs cancel, and only those around the noise survive.'],['Average over many runs','Every run uses a new random rotation, so the squeezed ball points a new way each time. The average is a smaller but perfectly round ball. No direction is special any more.']],
  out:'On an IQM processor, the rotation strongly suppressed an error that we injected on purpose. The outputs matched a simple prediction built from the calibration data. In simulations of wearable activity recognition, it brought back the accuracy of the noiseless model.',
- draw(k,p){const A=[-20,50,130,-70,100,20,160,-35,75,-110,145,-15,40],u=(k+p)*3,j=Math.floor(u),th=mix(A[j],A[(j+1)%13],mv(u-j,0,.45)),r=th*Math.PI/180;
-  const P=[[0,-62],[40,-28],[-34,-20],[22,30],[-46,38],[4,62]].map(([x,y])=>[95+x*Math.cos(r)-y*Math.sin(r),200+x*Math.sin(r)+y*Math.cos(r)]);
-  const n=k===3?Math.min(12,1+Math.floor(p*14)):0;
-  return lin(175,200,435,200)+[[1,0],[1,2],[1,3],[2,4],[3,5]].map(([a,b])=>lin(...P[a],...P[b],H,4)).join('')+P.map(([x,y],i)=>cir(x,y,i?10:14,i?B:O)).join('')+
-   `<ellipse cx="305" cy="200" rx="56" ry="20" fill="${O}" transform="rotate(${k>1?th:-20} 305 200)"/>`+[222,388].map(x=>box(x-28,172,56,56,Sh)).join('')+
-   (k===1?(x=>cir(x,200,21,Y,'#171717')+lin(x,200,x+19*Math.sin(r),200-19*Math.cos(r),'#171717'))(mix(175,435,mv(p,.05,.9))):'')+
-   (n?Array.from({length:n},(_,i)=>`<ellipse cx="540" cy="200" rx="68" ry="25" fill="none" stroke="${B}" stroke-width="3" transform="rotate(${i*75-20} 540 200)"/>`).join('')+cir(540,200,25,O):`<ellipse cx="540" cy="200" rx="68" ry="25" fill="${O}" opacity=".35" transform="rotate(-20 540 200)"/>`)+
-   txt(95,340,'data')+txt(305,340,'circuit')+txt(540,340,'effect of noise')}},
+ draw(k,p){
+  if(k===0){const R=turn3(p*7),a=ap(R,V1),b=ap(R,V2),tr=[[],[]];for(let i=0;i<26;i++){const q=turn3(Math.max(0,p*7-i*.05));[V1,V2].forEach((v,j)=>tr[j].push(cam(ap(q,v))))}
+   return [165,475].map((x,s)=>orb(ONE,x,190,125,s?I:M,2,s?.6:.45,MID)+tr.map(t=>`<path d="M${t.map(q=>(x+q[0]*125).toFixed(1)+' '+(190-q[1]*125).toFixed(1)).join('L')}" fill="none" stroke="${B}" stroke-width="4" opacity=".6"/>`).join('')+pin(a,x,190,125,I)+pin(b,x,190,125,I,1)).join('')+lin(305,190,334,190)+lin(326,181,335,190)+lin(326,199,335,190)+txt(165,365,'data')+txt(475,365,'qubits')}
+  if(k===1){const q=1-.6*mv(p,.12,.3),T=dg(q,q,1),R=turn3(p*8),n=Math.round(p*110),v0=read(ONE,ONE),Yv=v=>(170-430*(v-v0)).toFixed(1);let d='';for(let i=0;i<=n;i++){const u=i/110;d+=(i?'L':'M')+(385+u*225).toFixed(1)+' '+Yv(read(dg(1-.6*mv(u,.12,.3),1-.6*mv(u,.12,.3),1),turn3(u*8)))}
+   return orb(ONE,185,195,140,M,2,.35,MID)+orb(T,185,195,140,O,2.5)+pin(ap(T,ap(R,V1)),185,195,140,I)+pin(ap(T,ap(R,V2)),185,195,140,I,1)+lin(385,170,610,170,I,3,1,'stroke-dasharray="3 10"')+`<path d="${d}" fill="none" stroke="${O}" stroke-width="6" stroke-linejoin="round"/>`+txt(385,318,'dashed: right answer','start',I)+txt(385,352,'orange: noisy answer','start',O)+txt(185,392,'qubit state')}
+  if(k===2){const e=mv(p,.15,.3),c=mv(p,.45,.62),D=mv(p,.78,.92),Y=[130,235],ws=Y.map(y=>lin(42,y,590,y,I,3)).join('');
+   const tok=(x,inv,o)=>o<.02?'':`<g opacity="${o.toFixed(2)}">`+Y.map(y=>`<rect x="${(x-19).toFixed(1)}" y="${y-22}" width="38" height="44" fill="${Sh}" stroke="${B}" stroke-width="4"/><text x="${x.toFixed(1)}" y="${y+8}" text-anchor="middle" font-size="${inv?20:24}" fill="${B}">R${inv?'<tspan dy="-9" font-size="14">−1</tspan>':''}</text>`).join('')+'</g>';
+   const blk=(x,t)=>box(x-25,92,50,181,Sh)+t;
+   const lab=p<.15?'what we run: turned data':p<.45?'the same circuit, written out':p<.78?'neighbours cancel':'averaged: round noise';
+   return ws+blk(42,txt(42,191,'Rx','middle',I,1-e)+txt(42,191,'x','middle',I,e))+blk(180,txt(180,191,'U','middle',I))+blk(372,txt(372,191,'U','middle',I))+
+    [276,468].map(x=>`<rect x="${x-21}" y="92" width="42" height="181" fill="${O}" opacity="${(1-D).toFixed(2)}"/>`+Y.map(y=>D>.02?orb(dg(.99,.99,.99),x,y,27*D,O,2.5,D,FEW)+cir(x,y,27*D,'none',O,5,D):'').join('')).join('')+
+    tok(mix(90,102,c),0,e*(1-c))+tok(mix(130,118,c),1,e*(1-c))+[[228,276,0],[324,276,1],[420,468,0],[516,468,1]].map(([x,n,v])=>tok(mix(x,n,D),v,e*(1-D))).join('')+box(565,92,50,181,Sh)+`<path d="M575 195a16 16 0 0 1 30 0M590 195l10-22" fill="none" stroke="${I}" stroke-width="4"/>`+txt(320,335,lab,'middle',I)+txt(320,372,p<.15||D>.5?'':'blue exists only on paper, no gate is added','middle',M)}
+  const n=Math.max(1,Math.min(200,Math.ceil(200*(p/.88)**2.6))),m=SHOTS.mean[n-1],w=mv(p,.12,.3);
+  return orb(ONE,215,205,165,M,2,.3,MID)+Array.from({length:Math.min(7,n)},(_,i)=>orb(SHOTS.A[n-1-i],215,205,165,O,i?2:3.5,i?.38-.045*i:1-.45*w,i||w>.5?FEW:MID)).join('')+(w>.01?orb(m,215,205,165,B,3,w):'')+
+   `<text x="425" y="185" font-size="72" fill="${I}">${n}</text>`+txt(427,222,n>1?'runs':'run','start')+txt(427,285,'one run','start',O)+txt(427,320,'average','start',B,w)}},
 'one-hot':{steps:[['Punish wrong answers','The rule is “choose exactly one”. A penalty lifts every answer that breaks the rule to a high energy.'],['Fit the machine','An annealer has a fixed energy range. To fit the tall penalty, the whole problem is scaled down.'],['Good answers move closer','The useful difference between good answers is scaled down too. This narrows the energy gap that keeps the machine on track, so it has to run slower.'],['Move instead of punish','The other way starts with one choice and only lets it move. The rule can never break, so no penalty is needed.']],
  out:'I proved a bound that ties the gap to the penalty after scaling, and checked it with exact calculations on small random problems. With scaling, the “move” version had a median gap 2.28 times larger. Without scaling it was only 1.25 times. Most of the loss comes from the hardware range.',
  draw(k,p){if(k===3){const S=[0,1,2,1,2,3,4,3,4,5],u=p*9,j=Math.min(8,Math.floor(u)),f=mv(u-j,.1,.8),x=mix(S[j],S[j+1],f);
@@ -349,7 +372,7 @@ continual:{steps:[['New replaces old','A network learns one task after another. 
    box(sx-90,sy-45,180,90,Sh)+(f>=1?(k===3?box(sx-22,sy-22,44,44,O,'#171717'):lock(sx,sy-2,1.6)):txt(sx,sy+9,'server','middle',I))+txt(430,sy+9,f>=1?(k===3?'total, opened':'locked total'):'','start',I)}},
 };
 let tale=null;
-const tell=id=>{const s=ST[id],sv=$('sv'),li=[...$('sl').children],pb=$('pl'),D=5200;let t=calm?.999:0,run=!calm,seen=false,last=0,raf2=0,at=-1;
+const tell=id=>{const s=ST[id],sv=$('sv'),li=[...$('sl').children],pb=$('pl'),D=s.dur||5200;let t=calm?.999:0,run=!calm,seen=false,last=0,raf2=0,at=-1;
   const show=()=>{const k=Math.min(s.steps.length-1,Math.floor(t)),p=t-k;sv.innerHTML=s.draw(k,p);if(k!==at){at=k;li.forEach((l,i)=>l.toggleAttribute('data-on',i===k));li.forEach((l,i)=>i===k?l.firstChild.setAttribute('aria-current','step'):l.firstChild.removeAttribute('aria-current'))}li[k].style.setProperty('--p',p.toFixed(3))};
   const go=n=>{raf2=0;if(!run||!seen)return;const d=Math.min(60,n-last||16);last=n;t+=d/D;if(t>=s.steps.length)t=0;show();raf2=requestAnimationFrame(go)};
   const kick=()=>{last=0;if(run&&seen&&!raf2)raf2=requestAnimationFrame(go)};
